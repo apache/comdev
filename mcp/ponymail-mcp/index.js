@@ -42,6 +42,7 @@ import {
   listAllowed,
   allowedFor,
 } from "./restrictions.js";
+import { TIMESPAN_HELP, normalizeTimespan } from "./timespan.js";
 import { Mail, extractListDomain, countDescendants } from "./mail.js";
 import { inspectAttachment, extractZip } from "./archives.js";
 import {
@@ -265,10 +266,7 @@ server.tool(
     timespan: z
       .string()
       .optional()
-      .describe(
-        "Timespan filter: 'yyyy-mm' for a month, 'lte=Nd' for last N days, " +
-          "'gte=Nd' for older than N days, 'dfr=yyyy-mm-dd dto=yyyy-mm-dd' for range"
-      ),
+      .describe(TIMESPAN_HELP),
     from: z.string().optional().describe("Filter by From: header address"),
     subject: z.string().optional().describe("Filter by Subject: header"),
     body: z.string().optional().describe("Filter by body text"),
@@ -321,11 +319,18 @@ server.tool(
       };
     }
 
+    let d;
+    try {
+      d = normalizeTimespan(timespan);
+    } catch (err) {
+      return { content: [{ type: "text", text: err.message }], isError: true };
+    }
+
     const params = {
       list,
       domain,
       q: query,
-      d: timespan,
+      d,
       header_from: from,
       header_subject: subject,
       header_body: body,
