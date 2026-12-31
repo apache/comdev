@@ -31,7 +31,8 @@ An MCP (Model Context Protocol) server that provides access to the [Apache PonyM
 timespan, PonyMail searches the last 30 days.
 
 PonyMail does not report a timespan it cannot read; it searches the last 30 days
-instead. So `search_list` returns an error for any other form. A space in place of
+instead. So `search_list` returns an error for any other form, for dates that do
+not exist, and for a range whose end is before its start. A space in place of
 the `|` in a range is accepted and corrected.
 
 ## Setup

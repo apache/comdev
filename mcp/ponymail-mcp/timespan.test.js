@@ -43,3 +43,23 @@ test("normalizeTimespan rejects what the server would silently ignore", () => {
     assert.throws(() => normalizeTimespan(d), /Unsupported timespan/);
   }
 });
+
+test("normalizeTimespan rejects dates that do not exist", () => {
+  for (const d of [
+    "2026-13",
+    "2026-00",
+    "dfr=2026-02-31|dto=2026-03-01",
+    "dfr=2026-02-28|dto=2026-02-30",
+    "dfr=2026-02-29|dto=2026-03-01",
+  ]) {
+    assert.throws(() => normalizeTimespan(d), /Unsupported timespan/);
+  }
+  assert.equal(normalizeTimespan("dfr=2024-02-29|dto=2024-03-01"), "dfr=2024-02-29|dto=2024-03-01");
+});
+
+test("normalizeTimespan rejects a range whose end is before its start", () => {
+  assert.throws(
+    () => normalizeTimespan("dfr=2026-12-31|dto=2026-01-01"),
+    /range end is before its start/
+  );
+});
