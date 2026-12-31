@@ -31,9 +31,7 @@
 #
 # Designed to be run on the 1st of the month (or shortly after).
 #
-# Backfill note: with --month, the 3 activity posts (pmc, committers,
-# releases) are generated for that calendar month. Project birthdays are
-# anniversary-based on the CURRENT month, so they are skipped on a backfill.
+# Backfill note: with --month, all four posts are generated for that calendar month.
 
 ASF_HIGHLIGHTS_DIR="$HOME/devel/apache/comdev/comdev/asf-highlights"
 BLOG_DIR="$HOME/devel/apache/comdev/comdev-site/source/blog"
@@ -97,7 +95,7 @@ THIS_PREFIX="${THIS_MONTH_YEAR}_${THIS_MONTH_NUM}"
 echo "=== ASF Monthly Blog Post Generator ==="
 echo "Reporting on: ${LAST_MONTH_NAME} ${LAST_MONTH_YEAR}"
 if $BACKFILL; then
-    echo "Mode: BACKFILL (activity posts only; birthdays skipped)"
+    echo "Mode: BACKFILL"
 else
     echo "Birthdays for: ${THIS_MONTH_NAME} ${THIS_MONTH_YEAR}"
 fi
@@ -122,14 +120,15 @@ if $DRY_RUN; then
     echo "    date: ${PUB_DATE}"
     echo ""
     if $BACKFILL; then
-        echo "  (birthdays skipped in backfill mode)"
-        echo ""
+        echo "  ${BLOG_DIR}/${LAST_PREFIX}_birthdays.md"
+        echo "    title: ASF Project Birthdays, ${LAST_MONTH_NAME} ${LAST_MONTH_YEAR}"
+        echo "    date: ${LAST_MONTH_YEAR}-${LAST_MONTH_NUM}-01"
     else
         echo "  ${BLOG_DIR}/${THIS_PREFIX}_birthdays.md"
         echo "    title: ASF Project Birthdays, ${THIS_MONTH_NAME} ${THIS_MONTH_YEAR}"
         echo "    date: ${PUB_DATE}"
-        echo ""
     fi
+    echo ""
     echo "=== Dry run complete ==="
     exit 0
 fi
@@ -215,25 +214,31 @@ else
 fi
 
 # --- 4. Project Birthdays ---
+# Birthdays are published on the 1st of the month they celebrate. In backfill
+# mode that is the target month itself.
+echo "→ Birthdays..."
 if $BACKFILL; then
-    echo "→ Birthdays... (skipped in backfill mode — anniversary-based on current month)"
+    BDAY_YEAR="$LAST_MONTH_YEAR"; BDAY_NUM="$LAST_MONTH_NUM"; BDAY_NAME="$LAST_MONTH_NAME"
+    BDAY_ARG=(--month "$TARGET_MONTH")
 else
-    echo "→ Birthdays..."
-    uv run project_birthdays.py
-    BDAY_MD_FILE=$(ls -t birthdays/apache_birthdays_*.md 2>/dev/null | head -1)
-    if [ -n "$BDAY_MD_FILE" ]; then
-        # Strip the H1 title line — frontmatter title replaces it
-        BDAY_TEMP=$(mktemp)
-        sed '1{/^# /d;}' "$BDAY_MD_FILE" > "$BDAY_TEMP"
-        write_blog_post \
-            "ASF Project Birthdays, ${THIS_MONTH_NAME} ${THIS_MONTH_YEAR}" \
-            "$PUB_DATE" \
-            "${BLOG_DIR}/${THIS_PREFIX}_birthdays.md" \
-            "$BDAY_TEMP"
-        rm -f "$BDAY_TEMP"
-    else
-        echo "  ⚠ project_birthdays.py produced no output"
-    fi
+    BDAY_YEAR="$THIS_MONTH_YEAR"; BDAY_NUM="$THIS_MONTH_NUM"; BDAY_NAME="$THIS_MONTH_NAME"
+    BDAY_ARG=()
+fi
+BDAY_PREFIX="${BDAY_YEAR}_${BDAY_NUM}"
+uv run project_birthdays.py "${BDAY_ARG[@]+"${BDAY_ARG[@]}"}"
+BDAY_MD_FILE=$(ls -t birthdays/apache_birthdays_*.md 2>/dev/null | head -1)
+if [ -n "$BDAY_MD_FILE" ]; then
+    # Strip the H1 title line — frontmatter title replaces it
+    BDAY_TEMP=$(mktemp)
+    sed '1{/^# /d;}' "$BDAY_MD_FILE" > "$BDAY_TEMP"
+    write_blog_post \
+        "ASF Project Birthdays, ${BDAY_NAME} ${BDAY_YEAR}" \
+        "${BDAY_YEAR}-${BDAY_NUM}-01" \
+        "${BLOG_DIR}/${BDAY_PREFIX}_birthdays.md" \
+        "$BDAY_TEMP"
+    rm -f "$BDAY_TEMP"
+else
+    echo "  ⚠ project_birthdays.py produced no output"
 fi
 
 echo ""
@@ -241,6 +246,4 @@ echo "=== Done! Blog posts written to ${BLOG_DIR}/ ==="
 echo "  ${LAST_PREFIX}_pmc_members.md"
 echo "  ${LAST_PREFIX}_committers.md"
 echo "  ${LAST_PREFIX}_releases.md"
-if ! $BACKFILL; then
-    echo "  ${THIS_PREFIX}_birthdays.md"
-fi
+echo "  ${BDAY_PREFIX}_birthdays.md"

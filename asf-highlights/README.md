@@ -31,15 +31,16 @@ Without `--month`, behavior is unchanged: the report always covers the month *be
 
 ## project_birthdays.py
 
-Generates a Markdown summary of Apache projects celebrating their establishment anniversary in the current month. Output (summary and log file) is written to the `birthdays/` directory.
+Generates a Markdown summary of Apache projects celebrating their establishment anniversary in a month (the current month by default). Output (summary and log file) is written to the `birthdays/` directory.
 
 ```
 ./project_birthdays.py
+./project_birthdays.py --month YYYY-MM   # a specific month, for backfilling
 ```
 
 ## generate_asf_blog_posts.sh
 
-Generates the monthly ASF community blog posts (PMC members, committers, releases, and — for a normal run — project birthdays), writing them with front matter into the comdev-site blog directory.
+Generates the monthly ASF community blog posts (PMC members, committers, releases, and project birthdays), writing them with front matter into the comdev-site blog directory.
 
 ```
 ./generate_asf_blog_posts.sh              # normal run — reports on last month
@@ -49,4 +50,4 @@ Generates the monthly ASF community blog posts (PMC members, committers, release
 
 Designed to be run on the 1st of the month (or shortly after) to report on the month that just ended.
 
-**Backfill mode (`--month`)**: generates the three activity posts (PMC members, committers, releases) for the specified calendar month, with a publication date of the 1st of the following month. Project birthdays are anniversary-based on the *current* month, so they are **skipped** on a backfill. `--dry-run` and `--month` can be combined.
+**Backfill mode (`--month`)**: generates all four posts for the specified calendar month. The three activity posts (PMC members, committers, releases) are dated the 1st of the following month. The birthday post is for the same month and is dated the 1st of that month, matching a normal run. `--dry-run` and `--month` can be combined.

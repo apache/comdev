@@ -169,6 +169,11 @@ def save_content(content, output_dir, month):
 
 def main():
     """Main function to fetch Apache project birthdays and generate a monthly summary"""
+    # Optional: --month YYYY-MM to generate a past (or future) month.
+    if len(sys.argv) == 3 and sys.argv[1] == "--month":
+        year_str, month_str = sys.argv[2].split("-")
+        CONFIG["current_year"] = int(year_str)
+        CONFIG["current_month"] = int(month_str)
     logger.info("Starting Apache project birthdays fetch")
     output_dir = Path(CONFIG["output_dir"])
     output_dir.mkdir(parents=True, exist_ok=True)
