@@ -7,7 +7,7 @@ An MCP (Model Context Protocol) server that provides access to the [Apache PonyM
 | Tool | Description |
 |------|-------------|
 | `list_lists` | Get an overview of all available mailing lists and message counts |
-| `search_list` | Search/browse a mailing list with filters (date, sender, subject, body, query). Supports `mode: "threads"` to list one entry per thread (thread starters with reply counts and continuation hints). |
+| `search_list` | Search/browse a mailing list with filters (date, sender, subject, body, query). See [Timespans](#timespans-in-search_list). Supports `mode: "threads"` to list one entry per thread (thread starters with reply counts and continuation hints). |
 | `get_email` | Fetch a specific email by ID with full body and attachment metadata (name, type, size, hash) |
 | `save_attachments` | Download an email's attachments into a local directory, decrypting and extracting password-protected ZIPs when given the password; returns only names, sizes, types and SHA-256 digests, never the contents. See [Saving attachments](#saving-attachments). |
 | `get_thread` | Fetch a complete email thread (full tree + flat message list). Supports `find_parent` to navigate to thread root from any reply. |
@@ -17,6 +17,22 @@ An MCP (Model Context Protocol) server that provides access to the [Apache PonyM
 | `logout` | Clear the cached session cookie or token (a token is also revoked on the server) |
 | `auth_status` | Check current authentication status |
 | `list_restrictions` | Show mailing list patterns blocked by server policy |
+
+### Timespans in `search_list`
+
+| `timespan` | Meaning |
+|------------|---------|
+| `2026-03` | One month |
+| `lte=30d` | The last 30 days |
+| `gte=30d` | Older than 30 days |
+| `dfr=2026-03-01\|dto=2026-03-31` | A range, both days included |
+
+`lte` and `gte` take `d` (days), `w` (weeks), `M` (months) or `y` (years). With no
+timespan, PonyMail searches the last 30 days.
+
+PonyMail does not report a timespan it cannot read; it searches the last 30 days
+instead. So `search_list` returns an error for any other form. A space in place of
+the `|` in a range is accepted and corrected.
 
 ## Setup
 
